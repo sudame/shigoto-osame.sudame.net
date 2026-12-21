@@ -77,11 +77,19 @@ export function reasonText(reason: EndReason): string {
   return reason === "spilled" ? "字が箱からこぼれました" : "字が箱の縁より上で止まりました";
 }
 
+// 年明けすぐに遊んだときは、前の年の仕事おさめとして扱う
+const NEW_YEAR_GRACE_DAYS = 7;
+
+export function osameYear(now: Date): number {
+  const y = now.getFullYear();
+  return now.getMonth() === 0 && now.getDate() <= NEW_YEAR_GRACE_DAYS ? y - 1 : y;
+}
+
 export const SITE_URL = "https://shigoto-osame.sudame.net/";
 export const HASHTAG = "仕事おさめゲーム";
 
 export function shareText(r: Result): string {
-  const head = isWin(r) ? "今年の仕事、収めました。" : "今年の仕事、収まりきらず。";
+  const head = isWin(r) ? "仕事、収めました。" : "仕事、収まりきらず。";
   return [
     head,
     `「仕」${r.shi}個と「事」${r.koto}個、あわせて${r.total}個を箱に収めた。`,

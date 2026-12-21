@@ -7,6 +7,7 @@ import {
   isInBox,
   isOverRim,
   isWin,
+  osameYear,
   SITE_URL,
   shareText,
   tally,
@@ -74,4 +75,10 @@ test("投稿文に数とハッシュタグが入り、共有先の URL に載る
 
   const bsky = new URL(blueskyIntentUrl(r));
   assert.equal(bsky.searchParams.get("text"), `${text}\n${SITE_URL}`);
+});
+
+test("年明けの 1 週間は前の年の仕事おさめとして扱う", () => {
+  assert.equal(osameYear(new Date(2026, 11, 31)), 2026);
+  assert.equal(osameYear(new Date(2027, 0, 7)), 2026);
+  assert.equal(osameYear(new Date(2027, 0, 8)), 2027);
 });

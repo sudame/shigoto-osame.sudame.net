@@ -4,6 +4,7 @@ import { COLORS, drawWorld, fitTransform } from "./render.ts";
 import {
   blueskyIntentUrl,
   isWin,
+  osameYear,
   type Result,
   reasonText,
   SITE_URL,
@@ -145,7 +146,7 @@ function showResult(r: Result): void {
   shareFile = null;
   const fileButton = $<HTMLButtonElement>("share-file");
   fileButton.hidden = true;
-  makeShareImage(game, r).then((blob) => {
+  makeShareImage(game, r, osameYear(new Date())).then((blob) => {
     shareFile = new File([blob], "shigoto-osame.png", { type: "image/png" });
     fileButton.hidden = !navigator.canShare?.({ files: [shareFile] });
   });
@@ -156,28 +157,32 @@ function showResult(r: Result): void {
 window.addEventListener("keydown", (e) => {
   if (!started || game.phase === "over") return;
   keys.add(e.key);
+  if (e.key.startsWith("Arrow") || e.key === " ") e.preventDefault();
+  // 押し続けたときの繰り返しで、次の字まで回したり落としたりしない
+  if (e.repeat) return;
   if (e.key === "ArrowUp" || e.key === "x") game.rotate(1);
   if (e.key === "z") game.rotate(-1);
   if (e.key === " " || e.key === "ArrowDown") game.drop();
-  if (e.key.startsWith("Arrow") || e.key === " ") e.preventDefault();
 });
 window.addEventListener("keyup", (e) => keys.delete(e.key));
 window.addEventListener("blur", () => keys.clear());
 
 // 画面をなぞると、なぞった分だけ吊り元が動く
-let dragX: number | null = null;
+// 最初に触れた 1 本の指だけを追う。2 本目の指では動かさない
+let drag: { id: number; x: number } | null = null;
 canvas.addEventListener("pointerdown", (e) => {
-  dragX = e.clientX;
+  if (drag) return;
+  drag = { id: e.pointerId, x: e.clientX };
   canvas.setPointerCapture(e.pointerId);
 });
 canvas.addEventListener("pointermove", (e) => {
-  if (dragX === null || !started) return;
+  if (!drag || drag.id !== e.pointerId || !started) return;
   const { scale } = view();
-  game.moveBy((e.clientX - dragX) / scale);
-  dragX = e.clientX;
+  game.moveBy((e.clientX - drag.x) / scale);
+  drag.x = e.clientX;
 });
-const endDrag = () => {
-  dragX = null;
+const endDrag = (e: PointerEvent) => {
+  if (drag?.id === e.pointerId) drag = null;
 };
 canvas.addEventListener("pointerup", endDrag);
 canvas.addEventListener("pointercancel", endDrag);
@@ -211,7 +216,7 @@ $("save-image").addEventListener("click", () => {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 });
 
-$("year").textContent = String(new Date().getFullYear());
+$("year").textContent = String(osameYear(new Date()));
 
 // 字形を描くフォントが届くまでは始めない。届かなくても代わりのフォントで遊べるようにする
 const startButton = $<HTMLButtonElement>("start");

@@ -5,8 +5,15 @@ import { BOX, isWin, type Result, titleFor, WORLD } from "./rules.ts";
 const SIZE = 1080;
 const SANS = '"Noto Sans JP Variable", "Noto Sans JP", sans-serif';
 
+// フォントは字の範囲ごとにファイルが分かれているので、画像に使う字が届くのを待ってから描く
+async function loadFonts(text: string): Promise<void> {
+  await Promise.all([400, 700].map((w) => document.fonts.load(`${w} 40px ${SANS}`, text)));
+}
+
 // 箱の中身と結果を 1 枚の正方形の画像にする
-export function makeShareImage(game: Game, r: Result): Promise<Blob> {
+export async function makeShareImage(game: Game, r: Result, year: number): Promise<Blob> {
+  const title = titleFor(r.total);
+  await loadFonts(`${year}年仕事おさめ仕事個合計収まりましたきらず称号${title}0123456789`);
   const canvas = document.createElement("canvas");
   canvas.width = SIZE;
   canvas.height = SIZE;
@@ -33,7 +40,7 @@ export function makeShareImage(game: Game, r: Result): Promise<Blob> {
   ctx.fillRect(x, 120, 8, 112);
   ctx.fillStyle = COLORS.ink;
   ctx.font = `700 40px ${SANS}`;
-  ctx.fillText(`${new Date().getFullYear()}年`, x + 32, 166);
+  ctx.fillText(`${year}年`, x + 32, 166);
   ctx.font = `700 64px ${SANS}`;
   ctx.fillText("仕事おさめ", x + 32, 230);
 
@@ -69,7 +76,7 @@ export function makeShareImage(game: Game, r: Result): Promise<Blob> {
   ctx.font = `400 28px ${SANS}`;
   ctx.fillText("称号", x, 880);
   ctx.font = `700 36px ${SANS}`;
-  ctx.fillText(titleFor(r.total), x, 930);
+  ctx.fillText(title, x, 930);
 
   ctx.font = `400 26px ${SANS}`;
   ctx.fillStyle = COLORS.line;
