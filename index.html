@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>仕事おさめ</title>
+    <meta name="description" content="落ちてくる「仕」と「事」を箱に詰めて、今年の仕事を収めるゲーム。" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="仕事おさめ" />
+    <meta property="og:description" content="落ちてくる「仕」と「事」を箱に詰めて、今年の仕事を収めるゲーム。" />
+    <meta property="og:url" content="https://shigoto-osame.sudame.net/" />
+    <meta property="og:image" content="https://shigoto-osame.sudame.net/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <main class="app">
+      <header class="hud">
+        <h1 class="hud-title">仕事おさめ</h1>
+        <dl class="hud-stats">
+          <div>
+            <dt>箱の中</dt>
+            <dd><span id="count">0</span> 個</dd>
+          </div>
+          <div>
+            <dt>つぎ</dt>
+            <dd><span id="next" class="next">仕</span></dd>
+          </div>
+        </dl>
+      </header>
+
+      <div class="stage-wrap">
+        <canvas id="stage" aria-label="ゲーム画面"></canvas>
+
+        <section id="title-screen" class="overlay" aria-labelledby="title-heading">
+          <div class="dialog">
+            <p class="eyebrow"><span id="year"></span>年</p>
+            <h2 id="title-heading" class="dialog-title">仕事おさめ</h2>
+            <p>落ちてくる「仕」と「事」を箱に詰めます。字の大きさは 1 個ずつ変わります。</p>
+            <p>赤い点線より上にはみ出して止まるか、箱からこぼすと終わりです。</p>
+            <table class="howto">
+              <caption>操作</caption>
+              <tbody>
+                <tr><th scope="row">動かす</th><td><kbd>←</kbd> <kbd>→</kbd> または画面をなぞる</td></tr>
+                <tr><th scope="row">回す</th><td><kbd>↑</kbd> <kbd>Z</kbd> <kbd>X</kbd> または「左回転」「右回転」</td></tr>
+                <tr><th scope="row">落とす</th><td><kbd>Space</kbd> <kbd>↓</kbd> または「落とす」</td></tr>
+              </tbody>
+            </table>
+            <button id="start" class="button primary" type="button" disabled>読み込み中</button>
+          </div>
+        </section>
+
+        <section id="result-screen" class="overlay" aria-labelledby="result-head" hidden>
+          <div class="dialog result">
+            <p id="result-badge" class="badge"></p>
+            <h2 id="result-head" class="dialog-title">結果</h2>
+            <p id="result-reason" class="reason"></p>
+            <table class="tally">
+              <tbody>
+                <tr><th scope="row">仕</th><td><span id="result-shi">0</span> 個</td></tr>
+                <tr><th scope="row">事</th><td><span id="result-koto">0</span> 個</td></tr>
+                <tr class="total"><th scope="row">合計</th><td><span id="result-total">0</span> 個</td></tr>
+              </tbody>
+            </table>
+            <p class="rank">称号 <strong id="result-title"></strong></p>
+            <div class="share">
+              <button id="share-x" class="button outline" type="button">X でポスト</button>
+              <button id="share-bsky" class="button outline" type="button">Bluesky に投稿</button>
+              <button id="share-file" class="button outline" type="button" hidden>画像つきで共有</button>
+              <button id="save-image" class="button outline" type="button">画像を保存</button>
+            </div>
+            <button id="retry" class="button primary" type="button">もう一度</button>
+          </div>
+        </section>
+      </div>
+
+      <footer class="controls">
+        <button id="rotate-left" class="button outline" type="button">左回転</button>
+        <button id="drop" class="button primary" type="button">落とす</button>
+        <button id="rotate-right" class="button outline" type="button">右回転</button>
+      </footer>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
