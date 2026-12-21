@@ -1,0 +1,44 @@
+<!doctype html>
+<!-- 字形から当たり判定を作るページ。scripts/gen-glyphs.ts がヘッドレスの Chrome で開く -->
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="../node_modules/@fontsource-variable/noto-sans-jp/index.css" />
+  </head>
+  <body>
+    <pre id="out"></pre>
+    <script type="module">
+      import { CELLS, drawGlyph } from "../src/glyph-draw.js";
+
+      const chars = ["仕", "事"];
+      await document.fonts.load('500 100px "Noto Sans JP Variable"', chars.join(""));
+      const px = CELLS * 8;
+      const canvas = document.createElement("canvas");
+      canvas.width = px;
+      canvas.height = px;
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      const cell = px / CELLS;
+      const result = {};
+      for (const ch of chars) {
+        ctx.clearRect(0, 0, px, px);
+        drawGlyph(ctx, ch, px / 2, px / 2, px);
+        const data = ctx.getImageData(0, 0, px, px).data;
+        // 升ごとに塗られている割合を見て、半分を超えたら字の一部とする
+        const filled = [];
+        for (let cy = 0; cy < CELLS; cy++) {
+          const row = [];
+          for (let cx = 0; cx < CELLS; cx++) {
+            let sum = 0;
+            for (let y = cy * cell; y < (cy + 1) * cell; y++) {
+              for (let x = cx * cell; x < (cx + 1) * cell; x++) sum += data[(y * px + x) * 4 + 3];
+            }
+            row.push(sum / (cell * cell * 255) > 0.5);
+          }
+          filled.push(row);
+        }
+        result[ch] = filled.map((r) => r.map((f) => (f ? "#" : ".")).join(""));
+      }
+      document.getElementById("out").textContent = JSON.stringify(result);
+    </script>
+  </body>
+</html>

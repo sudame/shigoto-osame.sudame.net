@@ -1,0 +1,16 @@
+{
+  "name": "shigoto-osame",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@digital-go-jp/design-tokens": "2.1.0",
+    "@fontsource-variable/noto-sans-jp": "5.3.2",
+    "matter-js": "0.20.0"
+  },
+  "devDependencies": {
+    "@types/matter-js": "0.20.2",
+    "@types/node": "26.6.12",
+    "typescript": "7.1.2",
+    "vite": "8.4.4"
+  }
+}
