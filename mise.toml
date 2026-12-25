@@ -1,7 +1,7 @@
 [tools]
 node = "26"
 biome = "2.6.11"
-jactionlint = "2.5.0"
+arbitre = "3.0.0"
 shellcheck = "0.11.0"
 
 # npm で入れた vite と tsc をそのまま呼べるようにする
