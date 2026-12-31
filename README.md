@@ -18,7 +18,7 @@
 ```sh
 mise run dev     # 開発サーバー
 mise run test    # テスト
-mise run lint    # biome、tsc、jactionlint
+mise run lint    # biome、tsc、arbitre
 mise run build   # dist/ に公開用のファイルを作る
 ```
 
